@@ -114,6 +114,12 @@ class TrialCfg:
     soil_source: tuple | None = None          # (trial_id, plot) to copy
     assumed_n: tuple | None = None            # ((date, kg N/ha), ...)
     assumed_irrig: tuple | None = None        # ((date, mm), ...)
+    # 记录写明“施肥播种”（种肥同播）时，播种当天的基肥按 AP008 处理；
+    # 其余试验保持原口径（播种当天仍按 AP001 表施）。
+    base_fert_with_seed: bool = False
+    # 播前基肥的施用方式：默认 AP008（种肥同播），记录写明“表层基肥/撒施”
+    # 时改为 AP001（表施不混土）。
+    facd_base: str = "AP008"
 
 
 TRIALS: dict[str, TrialCfg] = {
@@ -173,15 +179,112 @@ TRIALS: dict[str, TrialCfg] = {
         notes=dict(obs_maturity="实测无成熟期，按末次观测 10-04 推定为 10-05"),
     ),
     # ------------------------------------------------------------------
-    # 山东潍坊 品种展示（MY73），只有生物量/产量/生育期，没有 LAI、土壤、
-    # 施肥和灌溉记录。品种参数沿用 XX_SF 标定的 MY73，土壤借 SD_SF 的
-    # A3B1 剖面，施肥与灌溉按下表假设（见 report/DSSAT_INPUTS_OUTPUTS.md §5）。
+    # 河南新乡 灌溉试验（金华创826，5 小区）。2026-12 新增，用于检验
+    # 同一套 MY73 品种参数在**不同施肥/灌溉量**下能不能用。
+    # 管理：基肥 28-6-6 缓控释复合肥 2026-06-11 表层撒施 135 kg N/ha
+    # (+ 尿素 54/54/27 kg N/ha，与灌溉同日 → 水肥一体化 AP005)，
+    # 合计 270 kg N/ha；灌溉按记录 13–74 mm（比 XX_SF 少很多）。
+    # 品种/物种参数、土壤剖面、初始硝态氮均与 XX_SF 完全一致。
+    # ------------------------------------------------------------------
+    "XX_IRR": TrialCfg(
+        name="XX_IRR", site="河南新乡", variety="金华创826", zone="xinxiang",
+        display="新乡灌溉试验",
+        plots=("A1", "A2", "A3", "A4", "CK1"),
+        n_rate={p: 270.0 for p in ("A1", "A2", "A3", "A4", "CK1")},
+        sow=datetime(2026, 6, 18), sim_start=datetime(2026, 6, 8),
+        sta=dict(INSI="XX01", LAT=35.30, LON=113.93, ELEV=75.0,
+                 TAV=14.5, AMP=13.5, REFHT=2.0, WNDHT=2.0, CO2=420.0,
+                 DESC="Henan Xinxiang 2026"),
+        # 按用户要求直接沿用新乡 MY73 的品种参数，不重新标定。
+        cultivar=dict(P1=235.0, P2=0.30, P5=980.0, G2=1300.0, G3=4.60, PHINT=50.0),
+        species=dict(PARSR=0.55),
+        nitrate_scale=0.55,
+        sloc=(1.346, 1.05, 0.68, 0.43, 0.27, 0.15),
+        sloc_scale=0.70,
+        control="CK1",
+        obs_anthesis=pd.Timestamp("2026-08-10"),   # 实测吐丝 08-10
+        obs_maturity=pd.Timestamp("2026-10-04"),   # 实测末次生物量/收获 10-04
+        soil_prefix="XI", description="Xinxiang Irr", vrname="JHC826",
+        facd_base="AP001",                       # 基肥表层撒施
+        notes=dict(management="数据集 XX_IRR：基肥撒施 135 + 追肥 54/54/27（随水）",
+                   density="无实测留苗，用播种量 5500 株/亩",
+                   lai="无 LAI 观测"),
+    ),
+    # ------------------------------------------------------------------
+    # 山东德州 外围试验（登海997，5 小区 W5–W9）。2026-12 新增。
+    # 与潍坊 MY73 同构：只有单株叶面积/干重、产量（10 米双行）和物候，
+    # 没有实测留苗密度、没有自己的土壤剖面，施肥/灌溉按农事记录整套录入：
+    #   6/16  播种 复合肥 80 斤/亩（按 15-15-15 折 90 kg N/ha）+ 铺滴灌带
+    #   6/30  灌溉 15 方/亩
+    #   7/11  灌溉 15 方/亩
+    #   7/14  玉米化控 + 打药 + 灌溉 15 方/亩（化控/打药不建模）
+    #   7/26  (25 斤尿素) 追肥 + 灌溉 + 打药
+    #   抽雄  (25 斤尿素) 追肥 + 灌溉 + 打药（记录无日期，取 08-07）
+    #   8/22  灌溉 15 方/亩
+    #   R4    灌溉 15 方/亩（取 09-07）
+    # 15 方/亩 = 22.5 mm 毛水量。品种参数用 s03 标定（见 --trial SD_DH997）。
+    # ------------------------------------------------------------------
+    "SD_DH997": TrialCfg(
+        name="SD_DH997", site="山东德州", variety="登海997", zone="dezhou",
+        display="德州外围展示",
+        plots=("W5", "W6", "W7", "W8", "W9"),
+        n_rate={p: 262.5 for p in ("W5", "W6", "W7", "W8", "W9")},
+        sow=datetime(2026, 6, 16), sim_start=datetime(2026, 6, 8),
+        sta=dict(INSI="DZ01", LAT=37.45, LON=116.35, ELEV=25.0,
+                 TAV=13.6, AMP=14.8, REFHT=2.0, WNDHT=2.0, CO2=420.0,
+                 DESC="Shandong Dezhou 2026"),
+        # s03_calibrate.py --trial SD_DH997 --write（2026-12）：
+        #   物候 P1 255 / P5 940 → 吐丝 08-09、成熟 10-08（实测 0 / 0 d）
+        #   G3 4.6 → 5.4（灌浆速率），G2 保持 1300；无约束最优会顶到 G2 1700
+        #   （RRMSE 5.73%），但那是用不现实的大库容“买”产量，故不采纳
+        #   PHINT 保持 50：登海997 与 MY73 的可见叶节律实测完全同日
+        cultivar=dict(P1=255.0, P2=0.30, P5=940.0, G2=1300.0, G3=5.40, PHINT=50.0),
+        species=dict(PARSR=0.55),
+        nitrate_scale=0.65,
+        sloc=(1.096, 0.85, 0.55, 0.35, 0.22, 0.12),
+        sloc_scale=1.0,
+        control="W5",
+        obs_anthesis=pd.Timestamp("2026-08-09"),
+        obs_maturity=pd.Timestamp("2026-10-08"),
+        soil_prefix="DH", description="Dezhou Perim", vrname="DH997",
+        soil_source=("SD_SF", "A3B1"),
+        base_fert_with_seed=True,
+        assumed_n=(("2026-06-16", 90.00),          # 复合肥 80 斤/亩
+                   ("2026-07-26", 86.25),          # 尿素 25 斤/亩
+                   ("2026-08-07", 86.25)),         # 尿素 25 斤/亩（抽雄）
+        assumed_irrig=(("2026-06-30", 22.5),
+                       ("2026-07-11", 22.5),
+                       ("2026-07-14", 22.5),
+                       ("2026-07-26", 22.5),
+                       ("2026-08-07", 22.5),
+                       ("2026-08-22", 22.5),
+                       ("2026-09-07", 22.5)),
+        notes=dict(management="按农事记录：复合肥 80 斤/亩 + 尿素 25 斤/亩×2，灌溉 15 方/亩×7",
+                   soil="无土壤剖面，借用 SD_SF A3B1",
+                   density="无实测留苗，用播种量 6000 株/亩",
+                   lai="单株叶面积有观测（小区尺度无密度），仅作辅助"),
+    ),
+    # ------------------------------------------------------------------
+    # 山东潍坊 品种展示（MY73），只有生物量/产量/生育期 + 一张农事记录，
+    # 没有 LAI、没有实测土壤剖面。品种参数沿用 XX_SF 标定的 MY73，土壤借
+    # SD_SF 的 A3B1 剖面。管理按农事记录整套录入（2026-12 改）：
+    #   6/16  播种 复合肥 80 斤/亩（按 15-15-15 折算 90 kg N/ha）+ 铺滴灌带
+    #   6/30  灌溉 15 方/亩
+    #   7/11  灌溉 15 方/亩
+    #   7/14  玉米化控 + 打药 + 灌溉 15 方/亩（化控/打药未建模）
+    #   7/26  (25 斤尿素) 追肥 + 灌溉 15 方/亩 + 打药
+    #   8/08  (25 斤尿素) 追肥 + 灌溉 15 方/亩 + 打药（抽雄期，记录无日期）
+    #   8/22  灌溉 15 方/亩
+    #   9/07  灌溉 15 方/亩（R4，记录无日期）
+    #   10/08 收获
+    # 15 方/亩 = 15 m3/亩 = 22.5 mm 毛水量。原有版本用的是“270 kg N/ha +
+    # 100 mm”的假设，并且关闭氮限制（NITRO=N）。
     # ------------------------------------------------------------------
     "SD_MY73": TrialCfg(
         name="SD_MY73", site="山东潍坊", variety="MY73", zone="dezhou",
         display="潍坊品种展示",
         plots=("W1", "W2", "W3", "W4"),
-        n_rate={p: 270 for p in ("W1", "W2", "W3", "W4")},
+        n_rate={p: 262.5 for p in ("W1", "W2", "W3", "W4")},
         sow=datetime(2026, 6, 16), sim_start=datetime(2026, 6, 8),
         sta=dict(INSI="WF01", LAT=36.71, LON=119.10, ELEV=30.0,
                  TAV=13.2, AMP=14.6, REFHT=2.0, WNDHT=2.0, CO2=420.0,
@@ -197,14 +300,21 @@ TRIALS: dict[str, TrialCfg] = {
         obs_maturity=pd.Timestamp("2026-10-08"),
         soil_prefix="WF", description="Weifang", vrname="MY73",
         soil_source=("SD_SF", "A3B1"),
-        # 高产示范田，无施肥记录但产量 12.2 t/ha 说明氮供应充足，
-        # 因此关闭氮限制（NITRO=N），不模拟 NSTD/NUCM。
-        nitrogen=False,
-        assumed_n=(("2026-06-16", 108.0), ("2026-07-05", 81.0),
-                   ("2026-07-25", 54.0), ("2026-08-05", 27.0)),
-        assumed_irrig=(("2026-07-16", 25.0), ("2026-07-28", 25.0),
-                       ("2026-08-05", 25.0), ("2026-08-21", 25.0)),
-        notes=dict(management="无施肥/灌溉记录，按 270 kg N/ha + 100 mm 假设",
+        # 按农事记录整套施入：基肥 90 + 两次追肥 86.25×2 = 262.5 kg N/ha，
+        # 灌溉 7 次 × 22.5 mm（毛水量）。有真实投入，故打开氮限制（NITRO=Y）。
+        nitrogen=True,
+        assumed_n=(("2026-06-16", 90.00),          # 复合肥 80 斤/亩（15-15-15）
+                   ("2026-07-26", 86.25),          # 尿素 25 斤/亩
+                   ("2026-08-08", 86.25)),         # 尿素 25 斤/亩（抽雄，记录无日期）
+        assumed_irrig=(("2026-06-30", 22.5),       # 15 方/亩
+                       ("2026-07-11", 22.5),
+                       ("2026-07-14", 22.5),       # 化控 + 打药随水
+                       ("2026-07-26", 22.5),
+                       ("2026-08-08", 22.5),       # 抽雄，记录无日期
+                       ("2026-08-22", 22.5),
+                       ("2026-09-07", 22.5)),      # R4，记录无日期
+        base_fert_with_seed=True,
+        notes=dict(management="按农事记录：复合肥 80 斤/亩 + 尿素 25 斤/亩×2，灌溉 15 方/亩×7",
                    soil="无土壤剖面，借用 SD_SF A3B1",
                    lai="无 LAI 观测"),
     ),
@@ -340,6 +450,10 @@ def load_obs() -> pd.DataFrame:
     # no stand count (SD_MY73) -> fall back to the seed rate, same rule as PPOP
     dens = p["density_measured"].fillna(p["density_planted"]).reindex(o["plot"]).values
     o["bio_kg_ha"] = o["total_dw"] * dens / PLANTS_PER_MU * 10.0
+    # SD_DH997 / SD_MY73 没有实测留苗，数据集只给了“按播种密度折算”的 LAI
+    # （lai_std_nominal）。小区尺度 LAI 缺失时用它，否则 LAI 无法参与比较。
+    if "lai_std_nominal" in o.columns:
+        o["lai_plot"] = o["lai_plot"].fillna(o["lai_std_nominal"])
     return o
 
 
@@ -559,8 +673,10 @@ def build_management(plot: str, soil: SoilProfile, *, cultivar: dict | None = No
         if FACD_MODE == "auto":
             if d in irr_dates:
                 facd = "AP005"
-            elif d < pd.Timestamp(SOW_DATE):
-                facd = "AP008"          # 种肥同播
+            elif d < pd.Timestamp(SOW_DATE) or (
+                    CFG is not None and CFG.base_fert_with_seed
+                    and d == pd.Timestamp(SOW_DATE)):
+                facd = (CFG.facd_base if CFG is not None else "AP008")  # 种肥同播/撒施
             else:
                 facd = "AP001"
         else:

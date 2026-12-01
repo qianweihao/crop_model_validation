@@ -109,7 +109,7 @@ def collect() -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
         when = f"{onset:%m-%d}" if pd.notna(onset) else "无"
         off = (f"({rec['onset_vs_silking']:+.0f} d vs 吐丝)"
                if pd.notna(rec["onset_vs_silking"]) else "（全季无持续胁迫）")
-        print(f"  {plot}  N={rec['N']:3d}  胁迫起始 {when} {off}  "
+        print(f"  {plot}  N={rec['N']:5.1f}  胁迫起始 {when} {off}  "
               f"产量差 {(1 - rec['yield_r']) * 100:4.1f}%")
 
     return (pd.concat(pot_rows).reset_index().rename(columns={"index": "date"}),

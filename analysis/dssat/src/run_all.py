@@ -1,4 +1,4 @@
-"""Run the whole DSSAT pipeline for both trials.
+"""Run the whole DSSAT pipeline for every trial.
 
     python analysis/dssat/src/run_all.py            # s01,s02,s04,s05,s06
     python analysis/dssat/src/run_all.py --calibrate  # also re-run s03 (~10 min)
@@ -14,7 +14,7 @@ import sys
 from pathlib import Path
 
 SRC = Path(__file__).resolve().parent
-TRIALS = ["SD_SF", "XX_SF"]
+TRIALS = ["SD_SF", "XX_SF", "SD_MY73", "XX_IRR", "SD_DH997"]
 
 
 def run(script: str, trial: str) -> None:

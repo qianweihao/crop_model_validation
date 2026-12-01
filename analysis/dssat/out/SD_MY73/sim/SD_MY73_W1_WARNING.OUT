@@ -2,7 +2,7 @@
 
 ******************************************************************************
 
-*DSSAT Cropping System Model Ver. 4.8.0.028 -develop  NOV 23, 2026 11:29:41
+*DSSAT Cropping System Model Ver. 4.8.0.028 -develop  DEC 01, 2026 13:44:01
 
 *RUN   1        : DEFAULT TREATMENT                  WF012601    1
 
@@ -18,3 +18,8 @@
 
  SETPM     YEAR DOY = 2026 159
  Simulating flat surface with no plastic mulch.                                
+
+ FPLACE  YEAR DOY = 2026 167
+ Fertilizer type   5; Depth  5.00                                              
+ Deep placement of fertilizer could not be accomodated.                        
+ Model is forcing deep placement into second layer.                            

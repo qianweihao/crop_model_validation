@@ -1,0 +1,51 @@
+plot,date,op,amount,unit
+W5,2026-06-16,urea,90.0,kg N/ha
+W5,2026-06-30,irrigation,22.5,mm
+W5,2026-07-11,irrigation,22.5,mm
+W5,2026-07-14,irrigation,22.5,mm
+W5,2026-07-26,urea,86.25,kg N/ha
+W5,2026-07-26,irrigation,22.5,mm
+W5,2026-08-07,urea,86.25,kg N/ha
+W5,2026-08-07,irrigation,22.5,mm
+W5,2026-08-22,irrigation,22.5,mm
+W5,2026-09-07,irrigation,22.5,mm
+W6,2026-06-16,urea,90.0,kg N/ha
+W6,2026-06-30,irrigation,22.5,mm
+W6,2026-07-11,irrigation,22.5,mm
+W6,2026-07-14,irrigation,22.5,mm
+W6,2026-07-26,urea,86.25,kg N/ha
+W6,2026-07-26,irrigation,22.5,mm
+W6,2026-08-07,urea,86.25,kg N/ha
+W6,2026-08-07,irrigation,22.5,mm
+W6,2026-08-22,irrigation,22.5,mm
+W6,2026-09-07,irrigation,22.5,mm
+W7,2026-06-16,urea,90.0,kg N/ha
+W7,2026-06-30,irrigation,22.5,mm
+W7,2026-07-11,irrigation,22.5,mm
+W7,2026-07-14,irrigation,22.5,mm
+W7,2026-07-26,urea,86.25,kg N/ha
+W7,2026-07-26,irrigation,22.5,mm
+W7,2026-08-07,urea,86.25,kg N/ha
+W7,2026-08-07,irrigation,22.5,mm
+W7,2026-08-22,irrigation,22.5,mm
+W7,2026-09-07,irrigation,22.5,mm
+W8,2026-06-16,urea,90.0,kg N/ha
+W8,2026-06-30,irrigation,22.5,mm
+W8,2026-07-11,irrigation,22.5,mm
+W8,2026-07-14,irrigation,22.5,mm
+W8,2026-07-26,urea,86.25,kg N/ha
+W8,2026-07-26,irrigation,22.5,mm
+W8,2026-08-07,urea,86.25,kg N/ha
+W8,2026-08-07,irrigation,22.5,mm
+W8,2026-08-22,irrigation,22.5,mm
+W8,2026-09-07,irrigation,22.5,mm
+W9,2026-06-16,urea,90.0,kg N/ha
+W9,2026-06-30,irrigation,22.5,mm
+W9,2026-07-11,irrigation,22.5,mm
+W9,2026-07-14,irrigation,22.5,mm
+W9,2026-07-26,urea,86.25,kg N/ha
+W9,2026-07-26,irrigation,22.5,mm
+W9,2026-08-07,urea,86.25,kg N/ha
+W9,2026-08-07,irrigation,22.5,mm
+W9,2026-08-22,irrigation,22.5,mm
+W9,2026-09-07,irrigation,22.5,mm

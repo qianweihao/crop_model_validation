@@ -48,6 +48,14 @@ GRAIN_TARGETS = {
 # a lower PHINT (higher density / larger leaves) and a nitrogen stage because
 # the measured LAI there implies much less N stress than the default profile.
 GRIDS = {
+    # SD_DH997：--write 写出的最优解会顶到 G2 上限 1700（RRMSE 5.73%），
+    # 那是用不现实的库容“买”产量（HI 0.53）。人工折中后采用
+    # P1 255 / P5 940 / G2 1300 / G3 5.4 / PHINT 50（RRMSE 5.89%，HI 0.488），
+    # 已写进 dssat_common.TRIALS，重跑 s02 会用后者覆盖 calibrated_cultivar.json。
+    "SD_DH997": dict(p1=[205, 215, 225, 235, 245], p5=[900, 940, 980, 1020],
+                     phint=[48, 50, 52], sloc=[0.7, 1.0],
+                     g2=[1100, 1300, 1500], g3=[4.2, 4.6, 5.0],
+                     ns=[0.50, 0.65, 0.80]),
     "SD_SF": dict(p1=[215, 225, 235, 245, 255], p5=[860, 880, 900, 920],
                   phint=[58, 60, 62, 64], sloc=[1.0],
                   g2=[860, 1100, 1300, 1500], g3=[5.5, 6.0, 7.0, 8.6],
@@ -194,7 +202,9 @@ def main() -> None:
     global OBS_ANTHESIS, OBS_MATURITY, PLOT_SUBSET
     OBS_ANTHESIS = dc.OBS_ANTHESIS
     OBS_MATURITY = dc.OBS_MATURITY
-    PLOT_SUBSET = [dc.CONTROL_PLOT, dc.ORDER[4], dc.ORDER[-1]]
+    # 三个小区够用；5 小区试验里 ORDER[4] 会等于 ORDER[-1]，这里去重
+    PLOT_SUBSET = list(dict.fromkeys(
+        [dc.CONTROL_PLOT, dc.ORDER[len(dc.ORDER) // 2], dc.ORDER[-1]]))
 
     log: list[dict] = []
     pars = dict(dc.DEFAULT_CULTIVAR)

@@ -1,0 +1,14 @@
+metric,value
+yield_rrmse_pct,5.886237500050219
+yield_bias_pct,1.585820897225716
+lai_rmse,1.373058785907263
+biomass_rrmse_pct,32.676919619083975
+biomass_bias_pct,-32.612503758161594
+hi_obs,0.3239229653051953
+hi_sim,0.4879281302638967
+plateau_days_sim,11.0
+plateau_days_obs,8.6
+plateau_change_sim_pct,-0.19920318725099584
+plateau_change_obs_pct,-0.16603386383789331
+anthesis_median,2026-08-09
+maturity_median,2026-10-08
