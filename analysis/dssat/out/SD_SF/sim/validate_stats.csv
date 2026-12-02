@@ -12,3 +12,5 @@ plateau_change_sim_pct,-0.6948496395122985
 plateau_change_obs_pct,-2.239197042848809
 anthesis_median,2026-08-10
 maturity_median,2026-10-03
+lai_from,全序列
+biomass_to,全序列

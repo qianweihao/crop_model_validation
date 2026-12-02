@@ -120,6 +120,10 @@ class TrialCfg:
     # 播前基肥的施用方式：默认 AP008（种肥同播），记录写明“表层基肥/撒施”
     # 时改为 AP001（表施不混土）。
     facd_base: str = "AP008"
+    # 观测可信窗口（只用于出报表，不改变模拟）。叶面积在某些试验的前几次
+    # 采样被系统性测小、后期的生物量又有跳变，指标必须按窗口报。
+    lai_from: str | None = None        # 例 "2026-08-04"
+    biomass_to: str | None = None      # 例 "2026-08-29"
 
 
 TRIALS: dict[str, TrialCfg] = {
@@ -259,10 +263,15 @@ TRIALS: dict[str, TrialCfg] = {
                        ("2026-08-07", 22.5),
                        ("2026-08-22", 22.5),
                        ("2026-09-07", 22.5)),
+        # 观测可信窗口（见 DSSAT_RESULTS.md §4）：07-03~07-28 单株叶面积被
+        # 系统性测小 2.5~5.5 倍（SLW 反推 97~246 g/m2），09-07 起生物量跳变
+        lai_from="2026-08-04",
+        biomass_to="2026-08-29",
         notes=dict(management="按农事记录：复合肥 80 斤/亩 + 尿素 25 斤/亩×2，灌溉 15 方/亩×7",
                    soil="无土壤剖面，借用 SD_SF A3B1",
                    density="无实测留苗，用播种量 6000 株/亩",
-                   lai="单株叶面积有观测（小区尺度无密度），仅作辅助"),
+                   lai="单株叶面积有观测（小区尺度无密度），仅作辅助",
+                   window="LAI 用 08-04 起；生物量用 08-29 前"),
     ),
     # ------------------------------------------------------------------
     # 山东潍坊 品种展示（MY73），只有生物量/产量/生育期 + 一张农事记录，
@@ -316,7 +325,7 @@ TRIALS: dict[str, TrialCfg] = {
         base_fert_with_seed=True,
         notes=dict(management="按农事记录：复合肥 80 斤/亩 + 尿素 25 斤/亩×2，灌溉 15 方/亩×7",
                    soil="无土壤剖面，借用 SD_SF A3B1",
-                   lai="无 LAI 观测"),
+                   lai="单株叶面积有观测（按播种密度 6000 株/亩折算），前期偏小"),
     ),
 }
 
@@ -360,6 +369,13 @@ SCENARIOS = {
                  mgmt="mgmt", label="实测留苗密度", short="实测密度"),
     "nominal": dict(subdir="sim_nominal", prefix="N", density="nominal",
                     mgmt="mgmt_nominal", label="额定播种密度", short="额定密度"),
+    # 对照情景（2026-12）：换成 IXIM-Maize，用它的 AX/ALL 把叶面积过程做对，
+    # 代价是生物量低 ~12%。AX/ALL/G2/G3 是在 SD_DH997 上标出来的
+    # （LAI RMSE 1.37 → 0.90，产量偏差 +0.3%）。
+    "ixim": dict(subdir="sim_ixim", prefix="X", density="measured",
+                 mgmt="mgmt_ixim", label="IXIM 叶面积版（生物量换 LAI）",
+                 short="IXIM", model="IXIM",
+                 cultivar=dict(AX=550.0, ALL=1200.0, G2=900.0, G3=4.0)),
 }
 DISPLAY = ""              # 试验中文名（set_trial 时绑定）
 SCENARIO = "base"
@@ -412,6 +428,7 @@ def set_trial(name: str) -> TrialCfg:
 def set_scenario(name: str) -> dict:
     """Switch between the measured-stand and the nominal-density run."""
     global SCENARIO, SIM, MGMT, PREFIX, SCEN_LABEL, SCEN_SHORT, DENSITY_MODE
+    global DEFAULT_CULTIVAR, MODEL
     if name not in SCENARIOS:
         raise SystemExit(f"unknown scenario {name!r}; choose from {list(SCENARIOS)}")
     scen = SCENARIOS[name]
@@ -426,6 +443,12 @@ def set_scenario(name: str) -> dict:
     SCEN_LABEL = scen["label"]
     SCEN_SHORT = scen["short"]
     DENSITY_MODE = scen["density"]
+    # 情景可以换模型（CERES/IXIM）和品种参数；base 情景即回到试验自带的一套
+    # 直接赋值而不用 set_model()：模块导入时 set_trial() 会先于 set_model 定义执行
+    MODEL = scen.get("model", "CERES").upper()
+    if CFG is not None:
+        DEFAULT_CULTIVAR = dict(CFG.cultivar)
+        DEFAULT_CULTIVAR.update(scen.get("cultivar") or {})
     for d in (SIM, MGMT):
         d.mkdir(parents=True, exist_ok=True)
     return scen

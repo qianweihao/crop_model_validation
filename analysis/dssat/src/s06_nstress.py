@@ -171,8 +171,17 @@ def draw(act: pd.DataFrame, rt: pd.DataFrame) -> Path:
         ax.annotate(r.plot, (r.N, r.uptake), fontsize=7, xytext=(4, -10),
                     textcoords="offset points")
     ax.axhline(rt["uptake_pot"].max(), color="#7f8c8d", ls="--", lw=1)
-    ax.text(rt["N"].min(), rt["uptake_pot"].max() + 4,
-            f"上限 ≈ {rt['uptake_pot'].max():.0f} kg N/ha", fontsize=8, color="#555")
+    # 只有一个施氮水平时所有点重合，自动坐标轴会退化成零跨度，
+    # 文本会落到无穷远处（出图尺寸爆炸）——这里强制给一个最小跨度
+    lo, hi = float(rt["uptake"].min()), float(rt["uptake_pot"].max())
+    span = max(hi - lo, 0.12 * max(hi, 1.0))
+    ax.set_ylim(lo - 0.15 * span, hi + 0.35 * span)
+    nuniq = rt["N"].nunique()
+    if nuniq == 1:
+        n0 = float(rt["N"].iloc[0])
+        ax.set_xlim(n0 - 15, n0 + 15)
+    ax.text(0.03, 0.9, f"上限 ≈ {rt['uptake_pot'].max():.0f} kg N/ha",
+            transform=ax.transAxes, fontsize=8, color="#555")
     ax.set_xlabel("施氮量 (kg N/ha)")
     ax.set_ylabel("季末地上部吸氮量 (kg N/ha)")
     ax.set_title("C  吸氮量对施氮量的响应：约 170 kg N/ha 后饱和")
@@ -181,11 +190,17 @@ def draw(act: pd.DataFrame, rt: pd.DataFrame) -> Path:
     # ---- D: onset vs yield gap ----
     ax = axes[1, 1]
     gap = (1 - rt["yield_r"]) * 100
-    ax.scatter(rt["onset_vs_silking"], gap, s=90,
-               c=[colours[n] for n in rt["N"]], edgecolor="k", lw=0.5, zorder=4)
-    for r, g in zip(rt.itertuples(), gap):
-        ax.annotate(f"{r.plot}\nN={r.N}", (r.onset_vs_silking, g), fontsize=7,
-                    xytext=(6, 4), textcoords="offset points")
+    if rt["onset_vs_silking"].notna().any():
+        ax.scatter(rt["onset_vs_silking"], gap, s=90,
+                   c=[colours[n] for n in rt["N"]], edgecolor="k", lw=0.5, zorder=4)
+        for r, g in zip(rt.itertuples(), gap):
+            ax.annotate(f"{r.plot}\nN={r.N}", (r.onset_vs_silking, g), fontsize=7,
+                        xytext=(6, 4), textcoords="offset points")
+    else:
+        # 全季无持续胁迫时 scatter 全是 NaN，坐标轴会被撑成无穷大导致出图失败
+        ax.text(0.5, 0.5, "全季无持续氮胁迫\n（NSTD 未达阈值）", ha="center",
+                va="center", fontsize=9.5, color="#555", transform=ax.transAxes)
+        ax.set_xlim(-1, 1)
     ax.axvline(0, color="k", ls=":", lw=1.2)
     ax.text(0, 0.95, " 吐丝", transform=ax.get_xaxis_transform(),
             fontsize=8, va="top")
