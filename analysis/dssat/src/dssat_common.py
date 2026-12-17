@@ -666,7 +666,7 @@ def build_management(plot: str, soil: SoilProfile, *, cultivar: dict | None = No
     else:  # DSSAT needs at least one row
         t = pd.DataFrame({"IDATE": [ic], "IROP": ["IR001"], "IRVAL": [0]})
     man.irrigation["table"] = TabularSubsection(t)
-    # DSSAT 在报告式灌溉（IRRIG=R）下不读 EFIR（实测 1.0→0.5 结果只差 0.2%），
+    # DSSAT 在报告式灌溉（IRRIG=R）下完全不读 EFIR（实测 1.0/0.5/0.1 逐位相同），
     # 所以灌溉水利用系数直接乘在每次灌水量上：记录的是毛水量，写入的是有效水量。
     man.simulation_controls["IRRIG"] = "R"
 
@@ -725,7 +725,8 @@ def build_management(plot: str, soil: SoilProfile, *, cultivar: dict | None = No
 
 
 # DSSAT 的灌溉/施肥方式代码（DETAIL.CDE）：
-#   IR001 沟灌 / IR003 漫灌 / IR004 喷灌 / IR005 滴灌
+#   IR001 沟灌 / IR003 漫灌 / IR004 喷灌 / IR005 滴灌（本模型里只是标签，
+#   四种代码的模拟结果逐位相同；方法差异只能通过 IRRIG_EFFICIENCY 体现）
 #   AP001 表施不混土 / AP002 表施混土 / AP005 随灌溉水施用（水肥一体化）
 IROP_CODE = "IR001"
 FACD_CODE = "AP001"
